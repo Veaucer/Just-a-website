@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Veaucer | Computer Science & Innovation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&family=Space+Grotesk:wght@300;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Canvas Background (geometric particles) -->
+  <canvas id="canvas-bg"></canvas>
+  <!-- Matrix Rain (Easter Egg) -->
+  <canvas id="matrix-rain"></canvas>
+  <!-- Sparkle Cursor Canvas -->
+  <canvas id="cursor-canvas"></canvas>
+
+  <!-- Background Music (Hacker Easter Egg) -->
+  <audio id="bg-music" loop preload="auto" crossorigin="anonymous">
+    <source src="https://files.freemusicarchive.org/storage-freemusicarchive-org/music/no_curator/Tours/Enthusiast/Tours_-_01_-_Enthusiast.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Tech Icon Cursor (stack items) -->
+  <div class="cursor-tech-icon" id="cursorTechIcon">
+    <i class="fa-solid fa-code"></i>
+  </div>
+
+  <!-- Crosshair Cursor (Easter Egg) -->
+  <div class="cursor-crosshair" id="cursorCrosshair">
+    <div class="center-dot"></div>
+  </div>
+
+  <!-- Music Toggle (Easter Egg) -->
+  <button id="music-toggle" class="music-toggle" onclick="toggleMusic()">
+    <i class="fa-solid fa-volume-high"></i>
+  </button>
+
+  <!-- ==================== TECH MODAL ==================== -->
+  <div class="tech-modal" id="techModal">
+    <div class="tech-modal-content">
+      <span class="tech-modal-close" onclick="closeTechModal()">&times;</span>
+      <div class="tech-modal-icon" id="modalIcon"></div>
+      <h3 class="tech-modal-title" id="modalTitle"></h3>
+      <div class="tech-modal-info" id="modalInfo"></div>
+      <div class="tech-modal-tags" id="modalTags"></div>
+    </div>
+  </div>
+
+  <!-- ==================== PROJECT MODAL ==================== -->
+  <div class="project-modal" id="projectModal">
+    <div class="project-modal-content">
+      <span class="project-modal-close" onclick="closeProjectModal()">&times;</span>
+      <div class="project-modal-header">
+        <i class="project-modal-icon fa-solid fa-rocket" id="projectIcon"></i>
+        <div>
+          <h2 class="project-modal-title" id="projectTitle"></h2>
+          <p class="project-modal-subtitle" id="projectSubtitle"></p>
+        </div>
+      </div>
+      <div class="project-modal-body" id="projectBody"></div>
+      <div class="project-modal-tech" id="projectTech"></div>
+      <div class="project-modal-stats" id="projectStats"></div>
+      <div class="project-modal-cta">
+        <button class="project-btn project-btn-primary" id="projectPrimaryBtn">Start Project</button>
+        <button class="project-btn project-btn-secondary" id="projectSecondaryBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== VISION MODALS ==================== -->
+  <div class="vision-modal" id="visionModalAI">
+    <div class="vision-modal-inner">
+      <span class="vision-modal-close" onclick="closeVisionModal('AI')">&times;</span>
+      <h2 class="vision-modal-title"><i class="fa-solid fa-robot" style="color:var(--primary);margin-right:15px"></i><span class="gradient-text">AI Reference Guide</span></h2>
+      <p class="vision-modal-subtitle">The definitive map of the AI ecosystem — best tools for every category. Click any card to visit.</p>
+      <div class="ai-cats-nav" id="aiCatsNav"></div>
+      <div class="ai-tools-grid" id="aiToolsGrid"></div>
+    </div>
+  </div>
+
+  <div class="vision-modal" id="visionModalPeriodic">
+    <div class="vision-modal-inner">
+      <span class="vision-modal-close" onclick="closeVisionModal('Periodic')">&times;</span>
+      <h2 class="vision-modal-title"><i class="fa-solid fa-atom" style="color:var(--primary);margin-right:15px"></i><span class="gradient-text">Periodic Table</span></h2>
+      <p class="vision-modal-subtitle">All 118 elements of the universe — hover any element for its story.</p>
+      <div class="pt-legend" id="ptLegend"></div>
+      <div class="pt-full" id="ptFull"></div>
+      <div class="pt-tooltip" id="ptTooltip">
+        <div class="pt-tt-sym" id="ttSym"></div>
+        <div class="pt-tt-name" id="ttName"></div>
+        <div class="pt-tt-meta" id="ttMeta"></div>
+        <div class="pt-tt-desc" id="ttDesc"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="vision-modal" id="visionModalScientists">
+    <div class="vision-modal-inner">
+      <span class="vision-modal-close" onclick="closeVisionModal('Scientists')">&times;</span>
+      <h2 class="vision-modal-title"><i class="fa-solid fa-flask" style="color:var(--secondary);margin-right:15px"></i><span class="gradient-text">Great Scientists</span></h2>
+      <p class="vision-modal-subtitle">The greatest minds in history — their discoveries, timelines, and enduring legacy.</p>
+      <div class="sci-grid" id="sciGrid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== HACKER EASTER EGG ==================== -->
+  <div class="easter-egg-overlay" id="easterEgg">
+    <div class="easter-egg-content">
+      <h2 class="easter-egg-title">
+        <i class="fa-solid fa-user-secret"></i> HACKER MODE ACTIVATED <i class="fa-solid fa-user-secret"></i>
+      </h2>
+      <div class="distro-logos">
+        <div class="distro-item distro-arch" onclick="window.open('https://archlinux.org/download/','_blank')">
+          <svg class="distro-logo" viewBox="0 0 100 100">
+            <path fill="#1793d1" d="M50 5 L95 85 L5 85 Z M50 20 L75 75 L25 75 Z"/>
+            <text x="50" y="65" font-family="Arial" font-size="20" font-weight="bold" fill="white" text-anchor="middle">Arch</text>
+          </svg>
+          <div class="distro-name">Arch Linux</div>
+        </div>
+        <div class="distro-item distro-kali" onclick="window.open('https://www.kali.org/get-kali/','_blank')">
+          <svg class="distro-logo" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="45" fill="#2873cc"/>
+            <path fill="white" d="M50 15 L75 35 L75 65 L50 85 L25 65 L25 35 Z"/>
+            <text x="50" y="60" font-family="Arial" font-size="12" font-weight="bold" fill="white" text-anchor="middle">Kali</text>
+          </svg>
+          <div class="distro-name">Kali Linux</div>
+        </div>
+        <div class="distro-item distro-parrot" onclick="window.open('https://www.parrotsec.org/download/','_blank')">
+          <svg class="distro-logo" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="45" fill="#4caf50"/>
+            <path fill="white" d="M50 20 L70 40 L60 70 L40 70 L30 40 Z"/>
+            <text x="50" y="60" font-family="Arial" font-size="10" font-weight="bold" fill="white" text-anchor="middle">Parrot</text>
+          </svg>
+          <div class="distro-name">Parrot OS</div>
+        </div>
+      </div>
+      <p style="color:#00ff00;margin-top:30px;font-family:monospace;">
+        > System access granted_<br>
+        > Welcome to the underground_<br>
+        > Stay anonymous. Stay secure.<br>
+        > Music: Cyberpunk Ambient
+      </p>
+      <button class="easter-egg-close" onclick="closeEasterEgg()">
+        <i class="fa-solid fa-xmark"></i> Exit Hacker Mode
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== NAVIGATION ==================== -->
+  <nav>
+    <div class="logo-container" id="logoContainer">
+      <div class="logo" id="logo">
+        <span class="logo-text">Veaucer<span>.</span></span>
+        <div class="logo-particles" id="logoParticles"></div>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="#about">Vision</a>
+      <a href="#stack">Stack</a>
+      <a href="#innovations">Innovations</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </nav>
+
+  <!-- ==================== HERO ==================== -->
+  <section class="hero container">
+    <div class="hero-content">
+      <p>COMPUTER SCIENCE & ENGINEERING</p>
+      <h1>Welcome to the<br><span class="gradient-text">Veaucer Era</span></h1>
+      <p>Software Designer & Architect.<br>I transform algorithmic complexity into seamless digital experiences that drive results.</p>
+      <a href="#contact" class="btn-glow">Hire Me Now</a>
+    </div>
+  </section>
+
+  <!-- ==================== MARQUEE ==================== -->
+  <div class="marquee-container">
+    <div class="marquee-content">
+      <span class="tech-item">PYTHON</span>
+      <span class="tech-item">REACT.JS</span>
+      <span class="tech-item">NODE.JS</span>
+      <span class="tech-item">DOCKER</span>
+      <span class="tech-item">AWS</span>
+      <span class="tech-item">TENSORFLOW</span>
+      <span class="tech-item">TYPESCRIPT</span>
+      <span class="tech-item">WEBGL</span>
+      <span class="tech-item">BLOCKCHAIN</span>
+      <span class="tech-item">KALI LINUX</span>
+      <span class="tech-item">PYTHON</span>
+      <span class="tech-item">REACT.JS</span>
+      <span class="tech-item">NODE.JS</span>
+      <span class="tech-item">DOCKER</span>
+      <span class="tech-item">AWS</span>
+      <span class="tech-item">TENSORFLOW</span>
+      <span class="tech-item">TYPESCRIPT</span>
+      <span class="tech-item">WEBGL</span>
+    </div>
+  </div>
+
+  <!-- ==================== VISION SECTION (above Stack) ==================== -->
+  <section id="about" class="container">
+    <div style="width:100%">
+      <div class="vision-header reveal">
+        <h2>Vision <span class="gradient-text">Universe</span></h2>
+        <p>Three portals into the frontiers of technology, science, and human knowledge</p>
+      </div>
+      <div class="vision-grid">
+
+        <!-- Block 1: AI Reference -->
+        <div class="vision-block reveal" onclick="openVisionModal('ai')">
+          <div class="vb-icon"><i class="fa-solid fa-robot"></i></div>
+          <div class="vb-title">AI Reference Guide</div>
+          <div class="vb-desc">The definitive map of the AI ecosystem — best tools for every task, curated by category from image to code</div>
+          <div class="vb-preview">
+            <div class="ai-tags-preview">
+              <span class="ai-tag-prev" style="color:#ff6b81;border-color:#ff6b81;">📷 Image</span>
+              <span class="ai-tag-prev" style="color:#ffa502;border-color:#ffa502;">🎬 Video</span>
+              <span class="ai-tag-prev" style="color:#00f2ff;border-color:#00f2ff;">💻 Coding</span>
+              <span class="ai-tag-prev" style="color:#bd00ff;border-color:#bd00ff;">✍️ Writing</span>
+              <span class="ai-tag-prev" style="color:#00ff88;border-color:#00ff88;">🎵 Music</span>
+              <span class="ai-tag-prev" style="color:#ffd700;border-color:#ffd700;">🎨 Design</span>
+              <span class="ai-tag-prev" style="color:#70a1ff;border-color:#70a1ff;">🔬 Research</span>
+              <span class="ai-tag-prev" style="color:#ff4757;border-color:#ff4757;">💬 Chat</span>
+              <span class="ai-tag-prev" style="color:#a29bfe;border-color:#a29bfe;">📊 Data</span>
+              <span class="ai-tag-prev" style="color:#00cec9;border-color:#00cec9;">🔊 Audio</span>
+            </div>
+          </div>
+          <div class="vb-cta">
+            <span>Explore AI Universe</span>
+            <i class="fa-solid fa-arrow-right vb-arrow"></i>
+          </div>
+        </div>
+
+        <!-- Block 2: Periodic Table -->
+        <div class="vision-block reveal" onclick="openVisionModal('periodic')">
+          <div class="vb-icon"><i class="fa-solid fa-atom"></i></div>
+          <div class="vb-title">Periodic Table</div>
+          <div class="vb-desc">An interactive chromatic journey through all 118 elements — click for the story behind each atom</div>
+          <div class="vb-preview" id="ptMiniPreview" style="display:flex;align-items:center;justify-content:center;"></div>
+          <div class="vb-cta">
+            <span>Explore Elements</span>
+            <i class="fa-solid fa-arrow-right vb-arrow"></i>
+          </div>
+        </div>
+
+        <!-- Block 3: Scientists -->
+        <div class="vision-block reveal" onclick="openVisionModal('scientists')">
+          <div class="vb-icon"><i class="fa-solid fa-flask"></i></div>
+          <div class="vb-title">Great Scientists</div>
+          <div class="vb-desc">The greatest minds that shaped our understanding of the universe — their lives, discoveries, and legacy</div>
+          <div class="vb-preview">
+            <div class="sci-preview-list" id="sciPreviewList"></div>
+          </div>
+          <div class="vb-cta">
+            <span>Explore Scientists</span>
+            <i class="fa-solid fa-arrow-right vb-arrow"></i>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== STACK SECTION ==================== -->
+  <section id="stack" class="stack-section">
+    <div class="container">
+      <div class="stack-title">
+        <h2>My <span class="gradient-text">Technology Stack</span></h2>
+        <p>Click on any technology to learn more about it</p>
+      </div>
+
+      <div class="stack-category programming">
+        <h3><i class="fa-solid fa-code"></i> Programming Languages</h3>
+        <div class="stack-grid">
+          <div class="stack-item" onclick="showTechInfo('python')"><i class="fa-brands fa-python"></i><span>Python</span></div>
+          <div class="stack-item" onclick="showTechInfo('javascript')"><i class="fa-brands fa-js"></i><span>JavaScript</span></div>
+          <div class="stack-item" onclick="showTechInfo('typescript')"><i class="fa-solid fa-code"></i><span>TypeScript</span></div>
+          <div class="stack-item" onclick="showTechInfo('rust')"><i class="fa-brands fa-rust"></i><span>Rust</span></div>
+          <div class="stack-item" onclick="showTechInfo('java')"><i class="fa-brands fa-java"></i><span>Java</span></div>
+          <div class="stack-item" onclick="showTechInfo('cpp')"><i class="fa-solid fa-code"></i><span>C++</span></div>
+          <div class="stack-item" onclick="showTechInfo('c')"><i class="fa-solid fa-code"></i><span>C</span></div>
+          <div class="stack-item" onclick="showTechInfo('php')"><i class="fa-brands fa-php"></i><span>PHP</span></div>
+          <div class="stack-item" onclick="showTechInfo('go')"><i class="fa-solid fa-code"></i><span>Go</span></div>
+        </div>
+      </div>
+
+      <div class="stack-category programming">
+        <h3><i class="fa-solid fa-laptop-code"></i> Frontend Frameworks</h3>
+        <div class="stack-grid">
+          <div class="stack-item" onclick="showTechInfo('react')"><i class="fa-brands fa-react"></i><span>React</span></div>
+          <div class="stack-item" onclick="showTechInfo('vue')"><i class="fa-brands fa-vuejs"></i><span>Vue.js</span></div>
+          <div class="stack-item" onclick="showTechInfo('threejs')"><i class="fa-solid fa-cube"></i><span>Three.js</span></div>
+          <div class="stack-item" onclick="showTechInfo('webgl')"><i class="fa-solid fa-cube"></i><span>WebGL</span></div>
+        </div>
+      </div>
+
+      <div class="stack-category programming">
+        <h3><i class="fa-solid fa-server"></i> Backend Frameworks</h3>
+        <div class="stack-grid">
+          <div class="stack-item" onclick="showTechInfo('nodejs')"><i class="fa-brands fa-node-js"></i><span>Node.js</span></div>
+          <div class="stack-item" onclick="showTechInfo('django')"><i class="fa-solid fa-record-vinyl"></i><span>Django</span></div>
+          <div class="stack-item" onclick="showTechInfo('fastapi')"><i class="fa-solid fa-server"></i><span>FastAPI</span></div>
+          <div class="stack-item" onclick="showTechInfo('web3')"><i class="fa-solid fa-link"></i><span>Web3.js</span></div>
+        </div>
+      </div>
+
+      <div class="stack-category database">
+        <h3><i class="fa-solid fa-database"></i> Databases</h3>
+        <div class="stack-grid">
+          <div class="stack-item" onclick="showTechInfo('postgresql')"><i class="fa-solid fa-database"></i><span>PostgreSQL</span></div>
+          <div class="stack-item" onclick="showTechInfo('mysql')"><i class="fa-solid fa-database"></i><span>MySQL</span></div>
+          <div class="stack-item" onclick="showTechInfo('mongodb')"><i class="fa-solid fa-lemon"></i><span>MongoDB</span></div>
+          <div class="stack-item" onclick="showTechInfo('redis')"><i class="fa-solid fa-database"></i><span>Redis</span></div>
+        </div>
+      </div>
+
+      <div class="stack-category devops">
+        <h3><i class="fa-solid fa-cloud"></i> DevOps & Cloud</h3>
+        <div class="stack-grid">
+          <div class="stack-item" onclick="showTechInfo('docker')"><i class="fa-brands fa-docker"></i><span>Docker</span></div>
+          <div class="stack-item" onclick="showTechInfo('kubernetes')"><i class="fa-solid fa-helm"></i><span>Kubernetes</span></div>
+          <div class="stack-item" onclick="showTechInfo('aws')"><i class="fa-brands fa-aws"></i><span>AWS</span></div>
+          <div class="stack-item" onclick="showTechInfo('git')"><i class="fa-brands fa-git-alt"></i><span>Git</span></div>
+        </div>
+      </div>
+
+      <div class="stack-category security">
+        <h3><i class="fa-solid fa-shield-halved"></i> Cybersecurity & Pentesting</h3>
+        <div class="stack-grid">
+          <div class="stack-item" onclick="showTechInfo('kalinux')"><i class="fa-solid fa-dragon"></i><span>Kali Linux</span></div>
+          <div class="stack-item" onclick="showTechInfo('archlinux')"><i class="fa-brands fa-linux"></i><span>Arch Linux</span></div>
+          <div class="stack-item" onclick="showTechInfo('parrot')"><i class="fa-solid fa-crow"></i><span>Parrot OS</span></div>
+          <div class="stack-item" onclick="showTechInfo('wireshark')"><i class="fa-solid fa-network-wired"></i><span>Wireshark</span></div>
+          <div class="stack-item" onclick="showTechInfo('burp')"><i class="fa-solid fa-bug"></i><span>Burp Suite</span></div>
+          <div class="stack-item" onclick="showTechInfo('metasploit')"><i class="fa-solid fa-shield-halved"></i><span>Metasploit</span></div>
+          <div class="stack-item" onclick="showTechInfo('nmap')"><i class="fa-solid fa-shield-halved"></i><span>Nmap</span></div>
+          <div class="stack-item" onclick="showTechInfo('snort')"><i class="fa-solid fa-piggy-bank"></i><span>Snort</span></div>
+          <div class="stack-item" onclick="showTechInfo('john')"><i class="fa-solid fa-key"></i><span>John the Ripper</span></div>
+          <div class="stack-item" onclick="showTechInfo('aircrack')"><i class="fa-solid fa-wifi"></i><span>Aircrack-ng</span></div>
+          <div class="stack-item" onclick="showTechInfo('ghidra')"><i class="fa-solid fa-bug"></i><span>Ghidra</span></div>
+          <div class="stack-item" onclick="showTechInfo('ollydbg')"><i class="fa-solid fa-code"></i><span>OllyDbg</span></div>
+          <div class="stack-item" onclick="showTechInfo('ida')"><i class="fa-solid fa-microchip"></i><span>IDA Pro</span></div>
+          <div class="stack-item" onclick="showTechInfo('zeus')"><i class="fa-solid fa-bolt"></i><span>Zeus Scanner</span></div>
+          <div class="stack-item" onclick="showTechInfo('hydra')"><i class="fa-solid fa-dragon"></i><span>THC Hydra</span></div>
+          <div class="stack-item" onclick="showTechInfo('sqlmap')"><i class="fa-solid fa-database"></i><span>SQLMap</span></div>
+          <div class="stack-item" onclick="showTechInfo('hashcat')"><i class="fa-solid fa-key"></i><span>Hashcat</span></div>
+        </div>
+      </div>
+
+      <div class="stack-category ai">
+        <h3><i class="fa-solid fa-brain"></i> AI & Machine Learning</h3>
+        <div class="stack-grid">
+          <div class="stack-item" onclick="showTechInfo('tensorflow')"><i class="fa-solid fa-brain"></i><span>TensorFlow</span></div>
+          <div class="stack-item" onclick="showTechInfo('pytorch')"><i class="fa-solid fa-brain"></i><span>PyTorch</span></div>
+          <div class="stack-item" onclick="showTechInfo('opencv')"><i class="fa-solid fa-brain"></i><span>OpenCV</span></div>
+        </div>
+      </div>
+
+      <div class="stack-category blockchain">
+        <h3><i class="fa-brands fa-bitcoin"></i> Blockchain & Crypto</h3>
+        <div class="stack-grid">
+          <div class="stack-item" onclick="showTechInfo('ethereum')"><i class="fa-brands fa-ethereum"></i><span>Ethereum</span></div>
+          <div class="stack-item" onclick="showTechInfo('bitcoin')"><i class="fa-brands fa-bitcoin"></i><span>Bitcoin</span></div>
+          <div class="stack-item" onclick="showTechInfo('solidity')"><i class="fa-brands fa-ethereum"></i><span>Solidity</span></div>
+          <div class="stack-item" onclick="showTechInfo('web3')"><i class="fa-solid fa-link"></i><span>Web3.js</span></div>
+          <div class="stack-item" onclick="showTechInfo('hardhat')"><i class="fa-solid fa-helmet-safety"></i><span>Hardhat</span></div>
+          <div class="stack-item" onclick="showTechInfo('truffle')"><i class="fa-solid fa-box"></i><span>Truffle</span></div>
+          <div class="stack-item" onclick="showTechInfo('metamask')"><i class="fa-solid fa-mask"></i><span>MetaMask</span></div>
+          <div class="stack-item" onclick="showTechInfo('defi')"><i class="fa-solid fa-coins"></i><span>DeFi</span></div>
+          <div class="stack-item" onclick="showTechInfo('nft')"><i class="fa-solid fa-image"></i><span>NFTs</span></div>
+          <div class="stack-item" onclick="showTechInfo('chainlink')"><i class="fa-solid fa-link"></i><span>Chainlink</span></div>
+          <div class="stack-item" onclick="showTechInfo('smartcontracts')"><i class="fa-solid fa-file-contract"></i><span>Smart Contracts</span></div>
+          <div class="stack-item" onclick="showTechInfo('ipfs')"><i class="fa-solid fa-cloud"></i><span>IPFS</span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== INNOVATIONS ==================== -->
+  <section id="innovations" class="container">
+    <div class="innovations-header">
+      <h2>Latest <span class="gradient-text">Innovations</span></h2>
+      <p>Discover cutting-edge solutions designed to transform your business. Click on any card to explore the full potential of each service.</p>
+    </div>
+    <div class="innovation-grid">
+      <div class="innovation-card project-az reveal" data-project="project-az">
+        <i class="card-icon fa-solid fa-rocket"></i>
+        <h3>Project A to Z</h3>
+        <p class="tagline">"From Vision to Victory - Your Complete Tech Partner"</p>
+        <p>I accompany you from the initial concept to the final deployment. Every step of your project is carefully crafted with expertise and precision, ensuring a seamless journey from idea to reality.</p>
+        <div class="card-footer">
+          <div class="tech-list">
+            <span class="tech-pill">Planning</span>
+            <span class="tech-pill">Development</span>
+            <span class="tech-pill">Deployment</span>
+          </div>
+          <div class="click-indicator"><span>Explore</span><i class="arrow-icon fa-solid fa-arrow-right"></i></div>
+        </div>
+      </div>
+      <div class="innovation-card cyber-security reveal" data-project="cyber-security">
+        <i class="card-icon fa-solid fa-shield-halved"></i>
+        <h3>Cybersecurity Shield</h3>
+        <p class="tagline">"Protect What Matters Most - Security Without Compromise"</p>
+        <p>Comprehensive security audits, penetration testing, and data protection strategies. I safeguard your digital assets with military-grade security protocols and continuous monitoring.</p>
+        <div class="card-footer">
+          <div class="tech-list">
+            <span class="tech-pill">Audit</span>
+            <span class="tech-pill">Pentest</span>
+            <span class="tech-pill">Protection</span>
+          </div>
+          <div class="click-indicator"><span>Explore</span><i class="arrow-icon fa-solid fa-arrow-right"></i></div>
+        </div>
+      </div>
+      <div class="innovation-card ai-revolution reveal" data-project="ai-revolution">
+        <i class="card-icon fa-solid fa-brain"></i>
+        <h3>AI Revolution</h3>
+        <p class="tagline">"Intelligence Amplified - The Future is Now"</p>
+        <p>Harness the power of machine learning and automation. From predictive analytics to intelligent chatbots, I build AI solutions that transform data into actionable insights and competitive advantages.</p>
+        <div class="card-footer">
+          <div class="tech-list">
+            <span class="tech-pill">ML</span>
+            <span class="tech-pill">Automation</span>
+            <span class="tech-pill">Analytics</span>
+          </div>
+          <div class="click-indicator"><span>Explore</span><i class="arrow-icon fa-solid fa-arrow-right"></i></div>
+        </div>
+      </div>
+      <div class="innovation-card blockchain-future reveal" data-project="blockchain-future">
+        <i class="card-icon fa-brands fa-ethereum"></i>
+        <h3>Blockchain Future</h3>
+        <p class="tagline">"Decentralize Your Dreams - Trust in Code"</p>
+        <p>Step into the Web3 era with smart contracts, DeFi solutions, and NFT platforms. I build decentralized applications that redefine trust, transparency, and digital ownership.</p>
+        <div class="card-footer">
+          <div class="tech-list">
+            <span class="tech-pill">Smart Contracts</span>
+            <span class="tech-pill">Web3</span>
+            <span class="tech-pill">DeFi</span>
+          </div>
+          <div class="click-indicator"><span>Explore</span><i class="arrow-icon fa-solid fa-arrow-right"></i></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CONTACT ==================== -->
+  <section id="contact" class="container contact-section">
+    <h2 style="font-size:4rem;margin-bottom:20px;">Ready to Start?</h2>
+    <p style="font-size:1.5rem;margin-bottom:40px;color:#aaa;">Available Immediately - Remote Worldwide.<br>Let's Build Something Great Together.</p>
+    <a href="mailto:contact@veaucer.com" class="btn-glow">Contact Me Today</a>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer>
+    <div class="footer-content">
+      <div class="footer-text">
+        <p>&copy; 2026 Veaucer. All rights reserved.</p>
+        <p style="margin-top:5px;">Software Designer & Architect</p>
+      </div>
+      <div class="footer-social">
+        <a href="https://github.com/Veaucer" target="_blank"><i class="fa-brands fa-github"></i></a>
+        <a href="https://instagram.com/veaucer" target="_blank"><i class="fa-brands fa-instagram"></i></a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
